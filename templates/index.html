@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkTraceX | AI Threat Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#070B14;color:#E6EAF2;display:flex;min-height:100vh}
+.sidebar{width:240px;background:#0B1120;padding:24px;border-right:1px solid #1A2438;position:fixed;height:100vh;z-index:10}
+.logo{font-size:22px;font-weight:900;font-family:'Orbitron',sans-serif;letter-spacing:1px;text-transform:uppercase}.logo span{color:#A855F7;text-shadow:0 0 15px rgba(168,85,247,0.8)}
+.nav{margin-top:30px} .nav div{padding:12px;border-radius:8px;margin-bottom:6px;color:#8A94A8;cursor:pointer;transition:0.2s}
+.nav div:hover{background:#1A2438;color:white;transform:translateX(4px)}
+.nav div.active{background:#1A2438;color:white;border-left:3px solid #FF3B3B}
+.main{margin-left:240px;flex:1;padding:28px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.top h1{font-size:26px} .top p{color:#8A94A8;font-size:13px}
+.btn{padding:10px 18px;border-radius:8px;border:none;font-weight:600;cursor:pointer;transition:0.2s}
+.btn:hover{transform:scale(1.03);box-shadow:0 0 20px rgba(255,59,59,0.4)}
+.btn-red{background:#FF3B3B;color:white} .btn-dark{background:#1A2438;color:white;border:1px solid #2A3650}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}
+
+/* === MOUSE GLOW EFFECT === */
+.card, .panel{position:relative;overflow:hidden;background:#0B1120;border:1px solid #1A2438;border-radius:14px;transition:0.3s}
+.card{padding:18px}
+.card::before, .panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 0.3s;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%), rgba(255,59,59,0.25), transparent 60%);
+}
+.card:hover::before, .panel:hover::before{opacity:1}
+.card:hover, .panel:hover{border-color:#FF3B3B;box-shadow:0 0 25px rgba(255,59,59,0.25);transform:translateY(-2px)}
+.card small{color:#8A94A8} .card b{font-size:30px;display:block;margin-top:6px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.panel{padding:20px}
+.panel h3{margin-bottom:12px;font-size:16px}
+input{width:100%;padding:12px;background:#070B14;border:1px solid #2A3650;border-radius:8px;color:white;margin-bottom:10px;outline:none}
+input:focus{border-color:#FF3B3B;box-shadow:0 0 15px rgba(255,59,59,0.3)}
+.result{background:#070B14;border-radius:10px;padding:14px;font-size:14px;line-height:1.7;min-height:110px}
+table{width:100%;border-collapse:collapse;font-size:13px} th{color:#8A94A8;text-align:left;padding:10px} td{padding:10px;border-top:1px solid #1A2438}
+tr:hover{background:#131C30}
+.Critical{color:#FF3B3B;font-weight:700}.High{color:#FF8A00}.Medium{color:#FFD600}.Low{color:#00E676}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="sidebar"><div class="logo">🦅 Dark<span style="color:#A855F7">TraceX</span></div>AI Threat Intelligence</p>
+<div class="nav">
+<div class="active" onclick="scrollToId('overview',this)">📊 Dashboard</div>
+<div onclick="scrollToId('analyzer',this)">🔍 Log Analyzer</div>
+<div onclick="scrollToId('ipcheck',this)">🌐 IP Reputation</div>
+<div onclick="scrollToId('feedSec',this)">📡 Live Feed</div>
+<div onclick="window.location.href='/api/report'">📄 Download Report</div>
+<div onclick="alert('Settings: Auto-block is ON | AI Engine v2.1 | Feed refresh 3s')">⚙️ Settings</div>
+</div>
+<p style="font-size:11px;color:#555;margin-top:40px">SYSTEM STATUS<br><span style="color:#00E676">● All Systems Operational</span></p></div>
+
+<div class="main" id="overview">
+<div class="top"><div><h1>Security Overview</h1><p>Real-time AI-powered threat monitoring • Last updated: <span id="clock"></span></p></div>
+<button class="btn btn-red" onclick="window.location.href='/api/report'">⬇ Download PDF Report</button></div>
+
+<div class="stats">
+<div class="card"><small>Total Threats Detected</small><b id="total">0</b><small style="color:#FF3B3B">▲ 12% vs yesterday</small></div>
+<div class="card"><small>Threats Blocked</small><b id="blocked" style="color:#00E676">0</b><small>Auto-blocked by firewall</small></div>
+<div class="card"><small>Critical Alerts</small><b id="critical" style="color:#FF3B3B">0</b><small>Requires immediate action</small></div>
+<div class="card"><small>Active Malicious IPs</small><b id="ips">0</b><small>Tracked in last 24h</small></div>
+</div>
+
+<div class="grid">
+<div class="panel" id="analyzer"><h3>🔍 AI Log Analyzer</h3>
+<input id="logInput" placeholder="Paste suspicious log... e.g. Failed password for root from 103.45.67.89">
+<button class="btn btn-red" style="width:100%" onclick="analyze()">Analyze with AI Engine</button>
+<div class="result" id="result">Analysis result will appear here. Try SQL Injection, XSS or Brute Force logs.</div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-dark" onclick="setLog('Failed password for root from 103.45.67.89')">Brute Force Sample</button>
+<button class="btn btn-dark" onclick="setLog(`' OR '1'='1 UNION SELECT * FROM users`)">SQLi Sample</button>
+<button class="btn btn-dark" onclick="setLog(`<script>alert('hacked')</script>`)">XSS Sample</button>
+</div></div>
+
+<div class="panel" id="ipcheck"><h3>🌐 IP Reputation Lookup</h3>
+<input id="ipInput" placeholder="Enter IP... e.g. 103.45.67.89">
+<button class="btn btn-dark" style="width:100%;background:#fff;color:#000" onclick="checkIP()">Check Reputation</button>
+<div class="result" id="ipResult">Enter an IP address to check its threat score, country, ISP and abuse reports.</div></div>
+</div>
+
+<div class="panel" id="feedSec" style="margin-top:16px"><h3>🌐 Live Threat Feed <span style="font-size:12px;color:#00E676">● LIVE</span></h3>
+<table><thead><tr><th>Time</th><th>Source IP</th><th>Attack Type</th><th>Severity</th><th>Country</th><th>Confidence</th></tr></thead><tbody id="feed"></tbody></table></div>
+</div>
+
+<script>
+// Sidebar click -> scroll
+function scrollToId(id, el){
+  document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+// === MOUSE GLOW - Border Light Follows Mouse ===
+document.querySelectorAll('.card, .panel').forEach(el=>{
+  el.addEventListener('mousemove', e=>{
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left)+'px');
+    el.style.setProperty('--my', (e.clientY - r.top)+'px');
+  });
+});
+
+function setLog(t){document.getElementById('logInput').value=t; analyze();}
+async function analyze(){
+ let log=document.getElementById('logInput').value;
+ if(!log) return alert("Please enter a log first!");
+ let d=await (await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({log})})).json();
+ document.getElementById('result').innerHTML=`<b>IP:</b> ${d.ip} &nbsp; <span class="badge" style="background:${d.severity==='Critical'?'#FF3B3B':d.severity==='High'?'#FF8A00':'#333'}">${d.severity}</span><br><b>Threat Type:</b> ${d.threat_type}<br><b>AI Confidence:</b> ${d.confidence}% &nbsp;|&nbsp; <b>Risk Score:</b> ${d.score}/100<br><b>Recommendation:</b> ${d.recommendation}`;
+}
+async function checkIP(){
+ let ip=document.getElementById('ipInput').value;
+ if(!ip) return alert("Please enter an IP!");
+ let d=await (await fetch('/api/ip-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip})})).json();
+ document.getElementById('ipResult').innerHTML=`<b>IP:</b> ${d.ip}<br><b>Status:</b> <span style="color:${d.score>70?'#FF3B3B':'#00E676'}">${d.status} (${d.score}/100)</span><br><b>Country:</b> ${d.country} &nbsp;|&nbsp; <b>ISP:</b> ${d.isp}<br><b>Abuse Reports:</b> ${d.reports} reports`;
+}
+async function load(){
+ let s=await (await fetch('/api/stats')).json();
+ total.innerText=s.total_threats; blocked.innerText=s.blocked; critical.innerText=s.critical; ips.innerText=s.active_ips;
+ let f=await (await fetch('/api/feed')).json();
+ feed.innerHTML=f.map(x=>`<tr><td>${x.time}</td><td>${x.ip}</td><td>${x.type||x.threat_type}</td><td class="${x.severity}">${x.severity}</td><td>${x.country||'Unknown'}</td><td>${x.confidence}%</td></tr>`).join('');
+ document.getElementById('clock').innerText=new Date().toLocaleTimeString();
+}
+setInterval(load,3000); load();
+</script></body></html>
